@@ -37,7 +37,7 @@
   "status": {
    "linux": "not ready yet: the first build could not use the NVIDIA card, so it is being built again",
    "windows": "tested on 25 Dec 2026: ran the real model on an RTX PRO 4000, an RTX 4060 and an RTX 3050, about 16 tokens a second",
-   "macos": "being built"
+   "macos": "untested"
   },
   "why": "The main llama.cpp does not support this model yet.",
   "llama_cpp_base": "b13695",
