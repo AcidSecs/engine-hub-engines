@@ -16,7 +16,8 @@
    "linux": "not built yet",
    "windows": "not built yet",
    "macos": "not built yet"
-  }
+  },
+  "why": "The main llama.cpp does not support this model yet."
  },
  {
   "id": "sensenova-loop",
@@ -35,7 +36,8 @@
    "linux": "not built yet",
    "windows": "not built yet",
    "macos": "not built yet"
-  }
+  },
+  "why": "The main llama.cpp does not support this model yet."
  },
  {
   "id": "gigachat4",
@@ -54,7 +56,8 @@
    "linux": "not built yet",
    "windows": "not built yet",
    "macos": "not built yet"
-  }
+  },
+  "why": "The main llama.cpp does not support this model yet."
  },
  {
   "id": "kolibri-1.1",
@@ -73,7 +76,8 @@
    "linux": "not built yet",
    "windows": "not built yet",
    "macos": "not built yet"
-  }
+  },
+  "why": "The main llama.cpp does not support this model yet."
  },
  {
   "id": "hy4-flash",
@@ -92,6 +96,7 @@
    "linux": "not built yet",
    "windows": "not built yet",
    "macos": "not built yet"
-  }
+  },
+  "why": "The main llama.cpp supports newer Hy4-flash files, but it cannot open the ones that were made with this earlier version (such as AngelSlim's)."
  }
 ]

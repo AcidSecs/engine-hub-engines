@@ -7,6 +7,10 @@ on:
         description: "id from engines.json, or all"
         required: true
         default: all
+      system:
+        description: "all, linux, windows or macos"
+        required: true
+        default: all
 permissions:
   contents: write
 jobs:
@@ -25,6 +29,7 @@ jobs:
 
   linux:
     needs: plan
+    if: inputs.system == 'all' || inputs.system == 'linux'
     strategy:
       fail-fast: false
       matrix:
@@ -58,6 +63,7 @@ jobs:
 
   windows:
     needs: plan
+    if: inputs.system == 'all' || inputs.system == 'windows'
     strategy:
       fail-fast: false
       matrix:
@@ -95,18 +101,19 @@ jobs:
 
   macos:
     needs: plan
+    if: inputs.system == 'all' || inputs.system == 'macos'
     strategy:
       fail-fast: false
       matrix:
         engine: ${{ fromJson(needs.plan.outputs.engines) }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/get_source.py '${{ matrix.engine.id }}'
       - name: Build
         working-directory: source
         run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH='@loader_path' -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH='@loader_path' -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
           cmake --build build -j $(sysctl -n hw.logicalcpu) --target llama-server
           ./build/bin/llama-server --version
       - name: Pack

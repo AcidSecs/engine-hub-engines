@@ -4,7 +4,7 @@ x = next(x for x in json.load(open("engines.json", encoding="utf-8")) if x["id"]
 OS = {"linux": "Linux (NVIDIA card)", "windows": "Windows (NVIDIA card)", "macos": "macOS (Apple Silicon)"}
 print("""%s
 
-What it is: llama.cpp with support for one new model, %s. That support is not in the main llama.cpp yet.
+What it is: llama.cpp with support for one new model, %s. %s
 
 Who made it:
 - llama.cpp: Georgi Gerganov and the ggml/llama.cpp authors, https://github.com/ggml-org/llama.cpp (MIT licence)
@@ -16,7 +16,7 @@ Our changes: %s
 
 This is an unofficial build. The authors above did not make it and do not support it, so please report problems with it here, not to them.
 
-Tested with the real model:""" % (x["name"], x["model"], x["model_code_by"], x["pull_request"] or x["source"] + "/tree/" + x["ref"], x["model_page"], x["source"], x["commit"], x["our_changes"]))
+Tested with the real model:""" % (x["name"], x["model"], x["why"], x["model_code_by"], x["pull_request"] or x["source"] + "/tree/" + x["ref"], x["model_page"], x["source"], x["commit"], x["our_changes"]))
 for k, v in x["status"].items():
     print("- %s: %s" % (OS[k], v))
 print("""
