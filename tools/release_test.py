@@ -1,7 +1,7 @@
 """Tests a finished download itself with its real model, installed by Engine Hub's own code. Runs on Windows, Linux and macOS.
 release_test.py ENGINE_ID HUB_FOLDER WORK_FOLDER MODEL.gguf [PORT]
 WORK_FOLDER/ENGINE_ID.json holds the release as GitHub gives it (gh api), with the files next to it. Prints one line of JSON at the end.
-Passes only if the checksum is right, the model loads, and it answers correctly twice. Whether it also used a tool is reported, not required."""
+Passes only if the checksum is right, the model loads, it answers correctly twice, and it finds the graphics card. Whether it also used a tool is reported, not required."""
 import json, os, re, subprocess, sys, time, urllib.request
 eid, hub, work, model = sys.argv[1:5]
 port = int(sys.argv[5]) if len(sys.argv) > 5 else 18333
@@ -42,8 +42,12 @@ def ask(messages, **more):
 p, logp = None, os.path.join(root, eid + "_server.txt")
 try:
     N.install(key, lambda m: print("  " + m, flush=True))
+    dev = subprocess.run([N.program(key), "--list-devices"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300, creationflags=plat.NO_WINDOW, env=dict(os.environ, **({"LD_LIBRARY_PATH": "/usr/lib/wsl/lib"} if N.KEY == "linux" else {})))
+    out["cards"] = re.findall(r"(?:CUDA|MTL)\w*: ([^(\n]+?) \(", dev.stdout + dev.stderr)
     s = N.spec(key)({"model": model, "context_k_tokens": 8}, {}, port)
     env = dict(os.environ, **s["env"])
+    if os.path.isfile(os.path.join(work, "cards.txt")):      # only these cards, for example 1,0
+        env["CUDA_VISIBLE_DEVICES"] = open(os.path.join(work, "cards.txt")).read().strip()
     if N.KEY == "linux":      # WSL: the driver's own files are here
         env["LD_LIBRARY_PATH"] = "/usr/lib/wsl/lib"
     log = open(logp, "w", encoding="utf-8", errors="replace")
@@ -71,7 +75,7 @@ try:
     m, t = ask([{"role": "user", "content": "What is the weather in Toronto right now? Use the tool."}], tools=[tool])
     c = m.get("tool_calls") or []
     out["tool"] = bool(c) and c[0]["function"]["name"] == "get_weather" and "toronto" in c[0]["function"]["arguments"].lower()
-    out["pass"] = out["sum"] and out["words"]
+    out["pass"] = out["sum"] and out["words"] and bool(out["cards"])      # an engine that quietly runs on the processor only does not pass
 except Exception as e:
     out["error"] = "%s: %s" % (type(e).__name__, str(e)[:300])
 finally:
@@ -83,7 +87,6 @@ finally:
             p.kill()
 if os.path.isfile(logp):
     text = open(logp, encoding="utf-8", errors="replace").read()
-    out["cards"] = sorted(set(re.findall(r"(CUDA\d|MTL\d|Metal)[^\n]*model buffer size", text)))
     out["offloaded"] = (re.findall(r"offloaded \d+/\d+ layers", text) or [""])[-1]
     out["log_errors"] = [l.strip()[:200] for l in text.splitlines() if re.search(r"error|failed", l, re.I)][:4]
 print("RESULT " + json.dumps(out, ensure_ascii=False))

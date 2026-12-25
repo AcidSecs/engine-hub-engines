@@ -51,9 +51,12 @@ jobs:
           HF_UI_VERSION: ${{ matrix.engine.web_page }}
         working-directory: source
         run: |
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_NUMBER=${{ matrix.engine.build_number }} -DCMAKE_INSTALL_RPATH='$ORIGIN' -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DGGML_BACKEND_DL=ON -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_NUMBER=${{ matrix.engine.build_number }} -DCMAKE_INSTALL_RPATH='$ORIGIN' -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DGGML_BACKEND_DL=ON -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DGGML_CUDA_NCCL=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
           cmake --build build -j $(nproc) --target llama-server ggml-cuda ggml-cpu
           ./build/bin/llama-server --version
+          # Only the driver (libcuda) and the CUDA files that the Hub adds may be missing on a normal PC. Anything else would switch the card off without a word.
+          readelf -d build/bin/libggml-cuda.so | grep NEEDED
+          if readelf -d build/bin/libggml-cuda.so | grep NEEDED | grep -vE 'libggml|libcudart|libcublas|libcuda\.so|libstdc|libm\.|libgcc|libc\.|libdl|libpthread|librt|ld-linux'; then echo "needs a file that is not on a normal PC"; exit 1; fi
       - name: Pack
         run: |
           mkdir -p out/llama-server && cp -a source/build/bin/llama-server source/build/bin/*.so* out/llama-server/
