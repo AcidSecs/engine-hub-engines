@@ -1,0 +1,97 @@
+[
+ {
+  "id": "raon-1-mini",
+  "name": "llama.cpp for Raon",
+  "model": "Raon-1-mini",
+  "model_page": "https://huggingface.co/KRAFTON/Raon-1-mini-gguf",
+  "source": "https://github.com/krafton-ai/llama.cpp",
+  "ref": "raon-1-mini",
+  "commit": "c7997d43a890e5772d2c7ecd3e43a0247f50de19",
+  "pull_request": "",
+  "model_code_by": "KRAFTON AI (Dongki Lee)",
+  "our_changes": "None. Built exactly as published.",
+  "patch": "",
+  "release": "raon-1-mini-r1",
+  "status": {
+   "linux": "not built yet",
+   "windows": "not built yet",
+   "macos": "not built yet"
+  }
+ },
+ {
+  "id": "sensenova-loop",
+  "name": "llama.cpp for SenseNova",
+  "model": "SenseNova-Loop-9B",
+  "model_page": "https://huggingface.co/sensenova/SenseNova-Loop-9B-GGUF",
+  "source": "https://github.com/ggml-org/llama.cpp",
+  "ref": "refs/pull/32588/head",
+  "commit": "35a8a4cba4c844529dcad241b5a2df16461d6a64",
+  "pull_request": "https://github.com/ggml-org/llama.cpp/pull/32588",
+  "model_code_by": "blueswhen (niushengxiao)",
+  "our_changes": "None. Built exactly as published.",
+  "patch": "",
+  "release": "sensenova-loop-r1",
+  "status": {
+   "linux": "not built yet",
+   "windows": "not built yet",
+   "macos": "not built yet"
+  }
+ },
+ {
+  "id": "gigachat4",
+  "name": "llama.cpp for GigaChat4",
+  "model": "GigaChat4-37B-A4B",
+  "model_page": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B-GGUF",
+  "source": "https://github.com/ggml-org/llama.cpp",
+  "ref": "refs/pull/32767/head",
+  "commit": "b7d68b6eb1ff1d08226c0a60f5e3d2d54c83d5aa",
+  "pull_request": "https://github.com/ggml-org/llama.cpp/pull/32767",
+  "model_code_by": "ajpqs (Viacheslav Barinov)",
+  "our_changes": "None. Built exactly as published.",
+  "patch": "",
+  "release": "gigachat4-r1",
+  "status": {
+   "linux": "not built yet",
+   "windows": "not built yet",
+   "macos": "not built yet"
+  }
+ },
+ {
+  "id": "kolibri-1.1",
+  "name": "llama.cpp for Kolibri",
+  "model": "Kolibri 1.1 (Bienenelfe 1.1)",
+  "model_page": "https://huggingface.co/Aleph-Alpha/Kolibri-1.1-GGUF",
+  "source": "https://github.com/ggml-org/llama.cpp",
+  "ref": "refs/pull/32891/head",
+  "commit": "d7461c9a3efc301a3b535f92e53bc3d88dbcd41f",
+  "pull_request": "https://github.com/ggml-org/llama.cpp/pull/32891",
+  "model_code_by": "hirschsn (Steffen Hirschmann)",
+  "our_changes": "None. Built exactly as published.",
+  "patch": "",
+  "release": "kolibri-1.1-r1",
+  "status": {
+   "linux": "not built yet",
+   "windows": "not built yet",
+   "macos": "not built yet"
+  }
+ },
+ {
+  "id": "hy4-flash",
+  "name": "llama.cpp for Hy4",
+  "model": "Hy4-flash",
+  "model_page": "https://huggingface.co/AngelSlim/Hy4-flash-GGUF",
+  "source": "https://github.com/ggml-org/llama.cpp",
+  "ref": "refs/pull/32517/head",
+  "commit": "6234f7e6b5a0dfabd9e6d5918f3ff7f881504b5a",
+  "pull_request": "https://github.com/ggml-org/llama.cpp/pull/32517",
+  "model_code_by": "Little0o0 (harthuang)",
+  "our_changes": "Three lines in src/llama-memory-hybrid-idx.cpp are written differently, because the Windows compiler refused them. They do the same thing.",
+  "patch": "hy4-flash-windows.patch",
+  "release": "hy4-flash-r1",
+  "status": {
+   "linux": "not built yet",
+   "windows": "not built yet",
+   "macos": "not built yet"
+  }
+ }
+]

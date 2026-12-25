@@ -1,0 +1,119 @@
+name: Build engines
+# Builds the engines in engines.json for Linux, Windows and macOS and puts them in a DRAFT release. A person publishes it after the test with the real model.
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "id from engines.json, or all"
+        required: true
+        default: all
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      engines: ${{ steps.p.outputs.engines }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "engines=$(python3 tools/plan.py '${{ inputs.engine }}')" >> "$GITHUB_OUTPUT"
+      - name: Make sure each draft release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/draft.py '${{ inputs.engine }}' '${{ github.repository }}' '${{ github.sha }}'
+
+  linux:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJson(needs.plan.outputs.engines) }}
+    runs-on: ubuntu-24.04
+    container: nvidia/cuda:13.5.0-devel-ubuntu24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git build-essential cmake ninja-build python3 gh ca-certificates zstd
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - run: python3 tools/get_source.py '${{ matrix.engine.id }}'
+      - name: Build
+        working-directory: source
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH='$ORIGIN' -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DGGML_BACKEND_DL=ON -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+          cmake --build build -j $(nproc) --target llama-server ggml-cuda ggml-cpu
+          ./build/bin/llama-server --version
+      - name: Pack
+        run: |
+          mkdir -p out/llama-server && cp -a source/build/bin/llama-server source/build/bin/*.so* out/llama-server/
+          cp source/LICENSE out/llama-server/LICENSE-llama.cpp.txt && python3 tools/about.py '${{ matrix.engine.id }}' > out/llama-server/ABOUT.txt
+          tar -C out -czf '${{ matrix.engine.id }}-linux-x64-cuda13.tar.gz' llama-server
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload '${{ matrix.engine.release }}' '${{ matrix.engine.id }}-linux-x64-cuda13.tar.gz' --clobber -R '${{ github.repository }}'
+
+  windows:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJson(needs.plan.outputs.engines) }}
+    runs-on: windows-2022
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ggml-org/llama.cpp/.github/actions/windows-setup-cuda@b13705
+        with:
+          cuda_version: "13.5"
+          cuda_arch: x64
+      - run: choco install ninja -y
+      - run: python tools/get_source.py '${{ matrix.engine.id }}'
+      - name: Build
+        shell: cmd
+        working-directory: source
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat" x64
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_BACKEND_DL=ON -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF || exit /b 1
+          cmake --build build -j %NUMBER_OF_PROCESSORS% --target llama-server ggml-cuda ggml-cpu || exit /b 1
+          build\bin\llama-server.exe --version || exit /b 1
+      - name: Pack
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out/llama-server | Out-Null
+          Copy-Item source/build/bin/llama-server.exe, source/build/bin/*.dll out/llama-server
+          Copy-Item source/LICENSE out/llama-server/LICENSE-llama.cpp.txt
+          python tools/about.py '${{ matrix.engine.id }}' | Out-File out/llama-server/ABOUT.txt -Encoding utf8
+          7z a '${{ matrix.engine.id }}-windows-x64-cuda13.zip' ./out/llama-server
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload '${{ matrix.engine.release }}' '${{ matrix.engine.id }}-windows-x64-cuda13.zip' --clobber -R '${{ github.repository }}'
+
+  macos:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJson(needs.plan.outputs.engines) }}
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/get_source.py '${{ matrix.engine.id }}'
+      - name: Build
+        working-directory: source
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH='@loader_path' -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+          cmake --build build -j $(sysctl -n hw.logicalcpu) --target llama-server
+          ./build/bin/llama-server --version
+      - name: Pack
+        run: |
+          mkdir -p out/llama-server && cp -a source/build/bin/llama-server out/llama-server/ && cp -a source/build/bin/*.dylib out/llama-server/ 2>/dev/null || true
+          cp source/LICENSE out/llama-server/LICENSE-llama.cpp.txt && python3 tools/about.py '${{ matrix.engine.id }}' > out/llama-server/ABOUT.txt
+          tar -C out -czf '${{ matrix.engine.id }}-macos-arm64-metal.tar.gz' llama-server
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload '${{ matrix.engine.release }}' '${{ matrix.engine.id }}-macos-arm64-metal.tar.gz' --clobber -R '${{ github.repository }}'
