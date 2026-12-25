@@ -35,7 +35,7 @@
   "patch": "",
   "release": "sensenova-loop-r1",
   "status": {
-   "linux": "not ready yet: the first build could not use the NVIDIA card, so it is being built again",
+   "linux": "tested on 25 Dec 2026: Ubuntu in WSL, RTX PRO 4000 + RTX 4060 + RTX 3050, about 5 tokens a second while the PC was busy with other work",
    "windows": "tested on 25 Dec 2026: ran the real model on an RTX PRO 4000, an RTX 4060 and an RTX 3050, about 16 tokens a second",
    "macos": "untested"
   },
@@ -80,8 +80,8 @@
   "release": "kolibri-1.1-r1",
   "status": {
    "linux": "being built and tested",
-   "windows": "being built and tested",
-   "macos": "being built and tested"
+   "windows": "tested on 25 Dec 2026: ran the real model on RTX PRO 4000 + RTX 4060 + RTX 3050, about 12 tokens a second",
+   "macos": "untested"
   },
   "why": "The main llama.cpp does not support this model yet.",
   "llama_cpp_base": "b13172",
@@ -101,7 +101,7 @@
   "patch": "hy4-flash-windows.patch",
   "release": "hy4-flash-r1",
   "status": {
-   "linux": "not ready yet: the first build could not use the NVIDIA card, so it is being built again",
+   "linux": "untested",
    "windows": "tested on 25 Dec 2026: ran the real model (135 GB) on an RTX PRO 4000, an RTX 4060, an RTX 3050 and 128 GB of memory, about 3 tokens a second, 20 minutes to load",
    "macos": "untested"
   },
