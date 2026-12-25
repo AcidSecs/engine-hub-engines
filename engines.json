@@ -57,7 +57,7 @@
   "patch": "",
   "release": "gigachat4-r1",
   "status": {
-   "linux": "not ready yet: the first build could not use the NVIDIA card, so it is being built again",
+   "linux": "tested on 25 Dec 2026: Ubuntu in WSL, RTX PRO 4000 + RTX 4060 + RTX 3050, about 33 tokens a second",
    "windows": "tested on 25 Dec 2026: ran the real model on an RTX PRO 4000 with an RTX 4060, about 23 tokens a second",
    "macos": "untested"
   },
